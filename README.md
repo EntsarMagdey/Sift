@@ -1,171 +1,218 @@
-# Information Retrieval System
 
-## Project Overview
+# 🔎 Information Retrieval System
 
-<<<<<<< HEAD
-A Python-based Information Retrieval System that crawls English web pages, processes and indexes documents using an inverted index, ranks results with TF-IDF, and supports normal and wildcard queries.
+A Python-based Information Retrieval System that collects web documents, processes text, builds an inverted index, and retrieves relevant documents using TF-IDF ranking and wildcard search.
 
-## Project Requirements
+---
 
-- Crawl at least 3000 English web documents from one of the websites specified in the project brief: CNN, BBC, or Wikipedia.
-- Extract text from HTML pages.
-- Apply tokenization, punctuation removal, case folding, stop-word removal, and stemming.
-- Build an inverted index containing terms, document IDs, frequencies, and positions.
-- Calculate TF, IDF, and TF-IDF weights.
-- Retrieve and rank documents.
-- Support normal and wildcard queries such as `comput*`, `*ing`, and `te?t`.
+## 📌 Project Overview
 
-## System Modules
+This project aims to develop a simple search engine that allows users to search through a collection of web documents efficiently.
 
-1. Web Crawler
-2. Indexing
-3. Ranking
-4. Retrieval
+The system crawls web pages, extracts their content, applies text preprocessing techniques, builds an Inverted Index, and ranks search results based on their relevance to the user's query.
 
-## Suggested Technologies
-
-- Python
-- Requests
-- BeautifulSoup
-- NLTK
-- SQLite (or another agreed DBMS)
-=======
-A Python-based Information Retrieval System designed to crawl, process, index, and retrieve web documents efficiently.
-
-The system collects English web pages, builds an Inverted Index, ranks search results using TF-IDF, and supports normal and wildcard search queries.
-
-## Project Objectives
+## 🎯 Project Objectives
 
 - Crawl at least 3000 English web documents.
-- Extract and preprocess text from HTML pages.
+- Extract text content from HTML pages.
+- Apply text preprocessing techniques.
 - Build an Inverted Index.
 - Calculate TF, IDF, and TF-IDF scores.
-- Retrieve and rank relevant documents.
-- Support normal and wildcard queries.
+- Rank documents according to their relevance.
+- Support normal and wildcard search queries.
+- Display ranked search results with document IDs, URLs, and scores.
 
-## System Modules
+---
+
+## ⚙️ System Modules
 
 ### 1. Web Crawler
-
-Collects web pages from CNN, BBC, or Wikipedia and stores their content.
+- Crawl web pages from CNN, BBC, or Wikipedia.
+- Discover and collect URLs.
+- Download HTML documents.
+- Store English pages only.
+- Avoid duplicate documents.
 
 ### 2. Indexing
+- HTML Parsing.
+- Tokenization.
+- Punctuation Removal.
+- Case Folding.
+- Stop Word Removal.
+- Stemming using Porter Stemmer.
+- Inverted Index Construction.
 
-- HTML Parsing
-- Tokenization
-- Punctuation Removal
-- Case Folding
-- Stop Word Removal
-- Stemming
-- Inverted Index Construction
-
-### 3. Ranking
-
-Calculates TF, IDF, and TF-IDF weights to rank documents according to their relevance.
+### 3. Ranking (Scoring)
+- Calculate Term Frequency (TF).
+- Calculate Inverse Document Frequency (IDF).
+- Calculate TF-IDF weights.
+- Calculate document relevance scores.
+- Sort documents in descending order of relevance.
 
 ### 4. Retrieval
+- Accept and preprocess user queries.
+- Search the Inverted Index.
+- Support normal queries.
+- Support wildcard queries:
+  - `comput*`
+  - `*ing`
+  - `te?t`
+- Display ranked search results.
 
-Processes user queries, searches the Inverted Index, supports normal and wildcard queries, and displays ranked results.
+---
 
-## Technologies
+## 🛠️ Technologies & Tools
 
-- Python
-- BeautifulSoup
-- Requests
-- NLTK
-- SQLite / SQL Server
->>>>>>> 9e6bb0e4fe5cfe1f1cb4c304a7c32b6ccd7197e8
-- Streamlit
+| Technology | Purpose |
+|---|---|
+| Python | Main Programming Language |
+| Requests | Web Crawling |
+| BeautifulSoup | HTML Parsing |
+| NLTK | Text Preprocessing |
+| SQLite / SQL Server | Data Storage |
+| Streamlit | User Interface |
+| Git & GitHub | Version Control |
 
-## Project Structure
+---
 
-<<<<<<< HEAD
-See the folders in this repository. The implementation is currently a scaffold; modules need to be completed and tested.
+## 📂 Project Structure
 
-## Team Responsibilities
+```text
+Information-Retrieval-System/
+│
+├── crawler/
+├── parser/
+├── database/
+├── indexing/
+├── ranking/
+├── retrieval/
+├── interface/
+├── data/
+├── tests/
+├── docs/
+│
+├── main.py
+├── config.py
+├── requirements.txt
+├── .gitignore
+└── README.md
+```
 
-1. Web Crawler
-2. HTML Parsing and Database
-3. Tokenization and Preprocessing
-4. Inverted Index
-5. TF-IDF and Ranking
-6. Retrieval and Wildcard Search
-7. User Interface and Integration
+---
 
-## Setup
+## 👥 Team Members & Responsibilities
 
-Create and activate a Python virtual environment, then install dependencies:
+| Member | Responsibility |
+|---|---|
+| Person 1 | Web Crawler |
+| Person 2 | HTML Parsing & Database |
+| Person 3 | Tokenization & Preprocessing |
+| Person 4 | Inverted Index |
+| Person 5 | TF-IDF & Ranking |
+| Person 6 | Retrieval & Wildcard Search |
+| Person 7 | User Interface & Integration |
+
+---
+
+## 🚀 Installation & Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/EntsarMagdey/Information-Retrieval-System.git
+```
+
+### 2. Navigate to the Project Directory
+
+```bash
+cd Information-Retrieval-System
+```
+
+### 3. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
+```
+
+### 4. Activate the Environment
+
+Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+### 5. Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-## Run
+---
 
-The application entry point will be:
+## ▶️ Running the Project
+
+After implementing the project modules, run the application using:
 
 ```bash
 streamlit run interface/app.py
 ```
 
-This command will work after the interface and required modules are implemented.
+---
 
-## Data
+## 📊 Expected Search Output
 
-Large crawled datasets and generated indexes are intentionally excluded from Git. Keep them locally or use an agreed shared storage location.
+Example query:
 
-## Status
+```text
+Query: Data Mining
+```
 
-Under development.
-=======
-    Information-Retrieval-System/
-    ├── crawler/
-    ├── parser/
-    ├── database/
-    ├── indexing/
-    ├── ranking/
-    ├── retrieval/
-    ├── interface/
-    ├── data/
-    ├── tests/
-    ├── main.py
-    ├── requirements.txt
-    └── README.md
+Expected results:
 
-## Team Members
+| Rank | Document ID | Score |
+|---|---|---|
+| 1 | Document 12 | 0.92 |
+| 2 | Document 7 | 0.85 |
+| 3 | Document 3 | 0.80 |
 
-1. Person 1 – Web Crawler
-2. Person 2 – HTML Parsing & Database
-3. Person 3 – Tokenization & Preprocessing
-4. Person 4 – Inverted Index
-5. Person 5 – TF-IDF & Ranking
-6. Person 6 – Retrieval & Wildcard Search
-7. Person 7 – User Interface & Integration
+*The scores above are illustrative examples.*
 
-## Installation
+---
 
-Clone the repository:
+## 🧪 Testing
 
-    git clone YOUR_REPOSITORY_URL
+The system will be tested to verify:
 
-Navigate to the project directory:
+- Web crawling functionality.
+- English language filtering.
+- Text preprocessing accuracy.
+- Inverted Index construction.
+- TF-IDF calculations.
+- Normal query retrieval.
+- Wildcard query retrieval.
+- Search result ranking.
 
-    cd Information-Retrieval-System
+---
 
-Install dependencies:
+## 📈 Future Improvements
 
-    pip install -r requirements.txt
+- Improve search performance.
+- Optimize Inverted Index storage.
+- Implement efficient wildcard searching.
+- Improve search result presentation.
+- Add search statistics and performance evaluation.
 
-## Running the Project
+---
 
-    streamlit run interface/app.py
+## 📌 Project Status
 
-## Project Status
+**Under Development**
 
-Under Development.
+---
 
-## License
+## 📚 Academic Project
 
-For academic and educational purposes.
->>>>>>> 9e6bb0e4fe5cfe1f1cb4c304a7c32b6ccd7197e8
+Information Retrieval Project – 2027
+
+Developed as a collaborative project by a team of 7 members.
