@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-=======
-
->>>>>>> 9e6bb0e4fe5cfe1f1cb4c304a7c32b6ccd7197e8
 # Information Retrieval System
 
 ## Project Overview
