@@ -3,3 +3,4 @@ beautifulsoup4
 nltk
 langdetect
 streamlit
+pyodbc
