@@ -82,6 +82,15 @@ Implemented the HTML parsing, language detection, and database storage module.
 - `main.py` – Main document processing and database insertion.
 - `export_jsonl.py` – Export documents from SQL Server to JSONL.
 
+**Input:**
+- HTML documents stored in `data/raw/`.
+- Document metadata stored in `data/raw/metadata.jsonl`.
+
+**Output:**
+- Extracted document titles and readable text content.
+- Parsed documents stored in the `Documents` table in SQL Server.
+- Exported JSONL file: `data/processed/parsed_documents.jsonl`.
+
 **Testing Results:**
 - Total HTML documents processed: 3000.
 - Successful HTML parsing: 3000.
@@ -355,6 +364,14 @@ The processed dataset is available as a GitHub Release:
 **Option 2: Direct File Transfer**
 1. Receive `parsed_documents.jsonl` directly from Person 2 using USB or another file-sharing method.
 2. Place the file in the project's `data/processed/` directory.
+
+**Dataset Usage:**
+
+After downloading or receiving the dataset, place `parsed_documents.jsonl` in `data/processed/`.
+
+Each JSONL record represents one parsed document and contains fields such as `doc_id`, `title`, `content`, and `url`.
+
+Other modules can read this file to access the processed documents without repeating HTML parsing or database insertion.
 
 ### Important Notes
 - The processed dataset is provided through GitHub Releases because of its large file size.
