@@ -9,6 +9,7 @@ command to prepare a local search collection.
 
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import urllib.error
@@ -23,13 +24,55 @@ ROOT = Path(__file__).resolve().parents[1]
 DATASET_PATH = ROOT / "data" / "processed" / "parsed_documents.jsonl"
 INDEX_PATH = ROOT / "data" / "index" / "inverted_index.json"
 USER_AGENT = "IR-System-Assets-Setup/1.0"
+_TOKEN = None
+_TOKEN_CHECKED = False
+
+
+def github_token():
+    """Use an optional token or Git's saved credential without displaying it."""
+    global _TOKEN, _TOKEN_CHECKED
+    if _TOKEN_CHECKED:
+        return _TOKEN
+    _TOKEN_CHECKED = True
+
+    _TOKEN = os.getenv("GITHUB_TOKEN") or os.getenv("GH_TOKEN")
+    if _TOKEN:
+        return _TOKEN
+
+    credential_input = (
+        "protocol=https\n"
+        "host=github.com\n"
+        f"path={REPOSITORY}.git\n\n"
+    )
+    try:
+        result = subprocess.run(
+            ["git", "credential", "fill"],
+            input=credential_input,
+            capture_output=True,
+            text=True,
+            timeout=20,
+            check=False,
+            env={**os.environ, "GIT_TERMINAL_PROMPT": "0"},
+        )
+        if result.returncode == 0:
+            for line in result.stdout.splitlines():
+                if line.startswith("password="):
+                    _TOKEN = line.partition("=")[2]
+                    break
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return _TOKEN
 
 
 def request(url):
     """Open a GitHub URL with the headers needed for public API/assets."""
+    headers = {"User-Agent": USER_AGENT, "Accept": "application/vnd.github+json"}
+    token = github_token()
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
     req = urllib.request.Request(
         url,
-        headers={"User-Agent": USER_AGENT, "Accept": "application/vnd.github+json"},
+        headers=headers,
     )
     return urllib.request.urlopen(req, timeout=60)
 
