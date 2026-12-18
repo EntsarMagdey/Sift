@@ -211,7 +211,8 @@ GitHub Actions runs the unit tests, the API tests, the lint and the build on eve
 | **Doha** | HTML parsing and database | `parser/`, `database/`, `main.py`, `export_jsonl.py` ([guide](docs/parsing_and_database.md)) |
 | **Mariam** | Tokenization and preprocessing | `indexing/tokenizer.py`, `indexing/preprocessing.py` ([guide](docs/preprocessing.md)) |
 | **Islam** | Inverted index | `indexing/inverted_index.py`, `build_index.py` ([guide](docs/indexing.md)) |
-| **Entsar** | TF-IDF ranking and retrieval | `ranking/`, `retrieval/` |
+| **Esraa** | TF-IDF and ranking | `ranking/`: TF, IDF and document scores |
+| **Entsar** | Retrieval and wildcard search | `retrieval/`: normal search, `*` and `?` patterns |
 | **Mohamed** | Interface and integration | `frontend/`, `backend/`, `scripts/` |
 
 See [docs/team_contributions.md](docs/team_contributions.md) for the full breakdown.
