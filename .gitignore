@@ -38,3 +38,5 @@ data/index/*
 
 # Vercel CLI
 .vercel/
+# The interface as Vercel builds it (vercel.json)
+/public/
