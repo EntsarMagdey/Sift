@@ -43,7 +43,7 @@ export function IndexExplorer() {
   return (
     <>
       <main>
-        <title>{word ? `${word} in the index – Recto` : "Index – Recto"}</title>
+        <title>{word ? `${word} in the index – Sift` : "Index – Sift"}</title>
         <section className="flex min-h-[calc(52svh-var(--bar))] flex-col items-center justify-end px-4 pb-10 text-center sm:px-8">
           <p className="over-stage text-[13px] font-semibold tracking-[0.16em] text-quiet uppercase">Inside the index</p>
           <h1 className="display over-stage mt-3 max-w-[14em] text-[clamp(2.4rem,6vw,5.2rem)]">Every place a word lives</h1>

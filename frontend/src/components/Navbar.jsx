@@ -69,9 +69,9 @@ export function Navbar({ search, reading }) {
 
 function Brand() {
   return (
-    <Link to="/" className="pointer-events-auto flex w-fit shrink-0 items-center gap-2.5 rounded-lg" aria-label="Recto, home">
+    <Link to="/" className="pointer-events-auto flex w-fit shrink-0 items-center gap-2.5 rounded-lg" aria-label="Sift, home">
       <img src="/logo.svg" alt="" className="size-8" />
-      <span className="title text-xl max-[26rem]:hidden">Recto</span>
+      <span className="title text-xl max-[26rem]:hidden">Sift</span>
     </Link>
   );
 }

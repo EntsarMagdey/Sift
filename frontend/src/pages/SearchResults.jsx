@@ -56,7 +56,7 @@ function FoundResults({ address }) {
 
   return (
     <Column aria-busy={stale || (!data && !error)}>
-      <title>{`${address.query} – Recto`}</title>
+      <title>{`${address.query} – Sift`}</title>
       {error ? (
         <ErrorMessage error={error} onRetry={retry} />
       ) : data ? (
@@ -228,7 +228,7 @@ function InvalidSearch({ address, problem }) {
   useStage({ view: "archive" });
   return (
     <Column>
-      <title>Unusable pattern – Recto</title>
+      <title>Unusable pattern – Sift</title>
       <h1 className="display text-4xl sm:text-5xl">This pattern can't be searched</h1>
       <p role="alert" className="mt-6 mb-8 text-lg">
         {problem}
@@ -252,7 +252,7 @@ function EmptySearch() {
   return (
     <>
       <main className="px-4 pt-[16svh] sm:px-8">
-        <title>Search – Recto</title>
+        <title>Search – Sift</title>
         <h1 className="display mb-10 text-center text-5xl sm:text-7xl">What are you looking for?</h1>
         <div className="glass pointer-events-auto mx-auto max-w-4xl rounded-[2rem] p-3 sm:rounded-full sm:pl-5">
           <SearchBar box={box} size="hero" autoFocus />

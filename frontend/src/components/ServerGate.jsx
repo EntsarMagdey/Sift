@@ -67,7 +67,7 @@ function ReloadButton({ children }) {
 function Notice({ title, children }) {
   return (
     <main className="pointer-events-auto mx-auto flex min-h-[calc(100dvh-var(--bar))] max-w-2xl flex-col justify-center px-6 py-16">
-      <title>{`${title} – Recto`}</title>
+      <title>{`${title} – Sift`}</title>
       <h1 className="display text-4xl sm:text-6xl">{title}</h1>
       <div className="mt-8 flex flex-col items-start gap-5 text-lg text-quiet [&>div]:w-full">{children}</div>
     </main>

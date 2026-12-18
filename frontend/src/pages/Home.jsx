@@ -36,7 +36,7 @@ export function Home() {
 
   return (
     <main>
-      <title>Recto</title>
+      <title>Sift</title>
       <div className="flex h-[calc(100dvh-var(--bar))] min-h-[34rem] flex-col items-center px-4 pb-4 text-center sm:px-8">
         {/* The headline leaves while something is typed, and the search box takes its place. */}
         <motion.div

@@ -1,8 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <!-- Sheets seen from the edge, and the one that turns its face to you. -->
+  <!-- Lines of text narrowing down to the one that matches: what ranking does. -->
   <rect width="64" height="64" rx="15" fill="#111113" />
-  <path fill="#5c5c62" d="M10 19l4-2v30l-4-2z" />
-  <path fill="#8e8e94" d="M18 17l5-2.500v35L18 47z" />
-  <path fill="#fff" d="M28 14.500 53 10v44l-25-4.500z" />
-  <path fill="#ffe14d" d="m33 27.600 15-1.600v6.500l-15 .9z" />
+  <rect x="12" y="14" width="40" height="4" rx="2" fill="#4a4a50" />
+  <rect x="16" y="22" width="32" height="4" rx="2" fill="#6b6b72" />
+  <rect x="20" y="30" width="24" height="4" rx="2" fill="#9a9aa2" />
+  <rect x="24" y="38" width="16" height="4" rx="2" fill="#d6d6db" />
+  <rect x="17" y="45" width="30" height="8" rx="2" fill="#ffe14d" />
 </svg>

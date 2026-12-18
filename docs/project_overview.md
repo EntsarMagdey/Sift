@@ -1,6 +1,6 @@
 # Project Overview
 
-This project is a small search engine for English Wikipedia articles. It collects 3000 pages, builds an inverted index from their text, and answers a query with a ranked list of documents.
+Sift is a small search engine for English Wikipedia articles. It collects 3000 pages, builds an inverted index from their text, and answers a query with a ranked list of documents.
 
 ## Requirements
 

@@ -77,7 +77,7 @@ function Reader({ data, query, mode, hit }) {
 
   return (
     <main>
-      <title>{`${data.title} – Recto`}</title>
+      <title>{`${data.title} – Sift`}</title>
       <header className="flex min-h-[calc(76svh-var(--bar))] flex-col items-start justify-end px-5 pb-10 sm:px-12 lg:justify-center lg:pb-24">
         {query && (
           <Link

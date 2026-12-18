@@ -18,7 +18,7 @@ export function About() {
   return (
     <>
       <main>
-        <title>About – Recto</title>
+        <title>About – Sift</title>
         <h1 className="display mx-auto flex min-h-[calc(64svh-var(--bar))] max-w-[12em] items-center justify-center px-5 pb-10 text-center text-[clamp(2.8rem,7vw,6.5rem)]">
           How a word finds its page
         </h1>

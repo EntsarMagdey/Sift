@@ -22,7 +22,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="Information Retrieval System API",
+    title="Sift API",
     description="Search over the inverted index, with the evidence behind every result",
     version=API_VERSION,
     lifespan=lifespan,
