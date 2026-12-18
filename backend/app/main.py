@@ -66,7 +66,8 @@ def frontend(path: str):
         return JSONResponse({"message": "The interface is not built yet. Run: cd frontend; npm install; npm run build"})
     file = (root / path).resolve()
     if path and file.is_file() and file.is_relative_to(root):
-        cached = "public, max-age=31536000, immutable" if path.startswith("assets/") else "no-cache"
+        # s-maxage lets a hosting CDN (Vercel's) keep the hashed assets too, so they don't reach the server again.
+        cached = "public, max-age=31536000, s-maxage=31536000, immutable" if path.startswith("assets/") else "no-cache"
         return FileResponse(file, headers={"Cache-Control": cached})
     if path.startswith("assets/"):
         raise HTTPException(status_code=404)

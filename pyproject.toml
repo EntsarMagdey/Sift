@@ -1,0 +1,14 @@
+# What the search server needs when it is hosted (Vercel reads this file). It serves the collection saved
+# by scripts/build_serving_data.py, so the crawler and database packages of requirements.txt are left out.
+[project]
+name = "sift"
+version = "1.0.0"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.165",
+    "numpy>=2.3",
+    "nltk>=3.9",
+]
+
+[tool.vercel]
+entrypoint = "server:app"

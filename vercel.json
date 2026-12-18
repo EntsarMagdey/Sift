@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "cd frontend && npm ci && npm run build",
+  "functions": {
+    "server.py": {
+      "excludeFiles": "{.venv/**,frontend/node_modules/**,frontend/src/**,frontend/public/**,frontend/tests/**,frontend/test-results/**,data/raw/**,data/processed/**,data/index/**,crawler/**,database/**,docs/**,tests/**,backend/tests/**,scripts/**,**/__pycache__/**}"
+    }
+  }
+}

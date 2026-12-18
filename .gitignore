@@ -35,3 +35,6 @@ data/index/*
 *.sqlite3
 # The saved collection the server reads (scripts/build_serving_data.py) is kept, its texts included.
 !data/serving/texts.sqlite
+
+# Vercel CLI
+.vercel/
