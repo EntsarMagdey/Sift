@@ -1,4 +1,10 @@
-"""The searchable collection held in memory: documents, inverted index and vocabulary."""
+"""The searchable collection: documents, inverted index and vocabulary.
+
+There are two ways to get one. build_collection reads the files the indexing step writes (the parsed
+documents and the JSON inverted index) and works everything out, which takes about a minute for the
+full collection. app.services.serving saves that result once, and loads it again in a second or two
+(scripts/build_serving_data.py). Both give the same Collection, and the same search results.
+"""
 
 import difflib
 import gc
@@ -6,9 +12,9 @@ import json
 import logging
 import threading
 import time
-from array import array
 from bisect import bisect_left
 from collections import Counter, defaultdict
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from functools import lru_cache
 
@@ -19,15 +25,12 @@ from app.core.cache import shared_cache
 from indexing.inverted_index import load_index
 from indexing.preprocessing import case_folding, fold_letters, get_stop_words, stemming
 from indexing.tokenizer import tokenize
-from ranking.ranking import rank_documents
-from ranking.scoring import document_lengths
 from ranking.tf_idf import inverse_document_frequency, saturated_term_frequency
 from retrieval.wildcard_search import matching_stems, matching_terms
 
 logger = logging.getLogger(__name__)
 
 TITLE_SUFFIX = " - Wikipedia"
-BROAD_PATTERN = 200  # index terms
 
 
 class NotReadyError(Exception):
@@ -43,32 +46,140 @@ class Document:
     length: int  # number of tokens
 
 
+class StoredDocument(Document):
+    """A document whose text stays on disk until it is shown."""
+
+    def __init__(self, doc_id: int, title: str, url: str, length: int, texts) -> None:
+        self.doc_id, self.title, self.url, self.length = doc_id, title, url, length
+        self._texts = texts
+
+    @property
+    def content(self) -> str:
+        return self._texts.read(self.doc_id)
+
+
+class TermIndex(Mapping):
+    """The inverted index as flat arrays instead of millions of small dictionaries.
+
+    The postings of the term in row r are entries ``starts[r]`` to ``starts[r] + lengths[r]`` of
+    ``columns`` (the document's place in ``doc_ids``) and ``counts`` (how often the term occurs there),
+    in the order of the documents. Reading a term gives what the JSON index holds for it,
+    ``{doc_id: {"frequency": n}}``, so the ranking modules work on it unchanged. Positions are kept
+    apart, see Positions.
+    """
+
+    def __init__(self, terms: list[str], doc_ids: list, columns: np.ndarray, counts: np.ndarray, lengths: np.ndarray):
+        self.terms = terms
+        self.rows = {term: row for row, term in enumerate(terms)}
+        self.doc_ids = doc_ids
+        self.columns = np.asarray(columns, np.int32)
+        self.counts = np.asarray(counts, np.int32)
+        self.lengths = np.asarray(lengths, np.int64)
+        self.starts = np.cumsum(self.lengths) - self.lengths
+
+    @classmethod
+    def from_dict(cls, index: dict, document_ids) -> tuple["TermIndex", "Positions"]:
+        """Convert the index load_index returns. Documents the index knows but the collection doesn't
+        get a column too, after the collection's own, as they count for document lengths."""
+        doc_ids = list(document_ids)
+        column = {doc_id: number for number, doc_id in enumerate(doc_ids)}
+        columns, counts, lengths, position_counts, gaps = [], [], [], [], []
+        for postings in index.values():
+            entries = []
+            for doc_id, posting in postings.items():
+                if doc_id not in column:
+                    column[doc_id] = len(doc_ids)
+                    doc_ids.append(doc_id)
+                entries.append((column[doc_id], posting))
+            entries.sort(key=lambda entry: entry[0])
+            for number, posting in entries:
+                columns.append(number)
+                if isinstance(posting, dict):
+                    counts.append(posting.get("frequency", 0))
+                    positions = sorted(posting.get("positions") or [])
+                else:  # ranking.scoring counts a posting that is not a dict as one occurrence
+                    counts.append(1)
+                    positions = []
+                position_counts.append(len(positions))
+                before = 0
+                for position in positions:
+                    gaps.append(position - before)
+                    before = position
+            lengths.append(len(entries))
+        index_arrays = cls(list(index), doc_ids, columns, counts, lengths)
+        positions = Positions(np.array(position_counts, np.int32), np.array(gaps, np.uint32))
+        return index_arrays, positions
+
+    def span(self, row: int) -> slice:
+        start = int(self.starts[row])
+        return slice(start, start + int(self.lengths[row]))
+
+    def __getitem__(self, term: str) -> dict:
+        part = self.span(self.rows[term])
+        return {
+            self.doc_ids[column]: {"frequency": count}
+            for column, count in zip(self.columns[part].tolist(), self.counts[part].tolist())
+        }
+
+    def __contains__(self, term) -> bool:
+        return term in self.rows
+
+    def __iter__(self):
+        return iter(self.terms)
+
+    def __len__(self) -> int:
+        return len(self.terms)
+
+
+class Positions:
+    """Where the term of every posting stands in its document, in the order of TermIndex.columns.
+
+    Posting p has ``counts[p]`` numbers in ``gaps``, each the distance from the one before (the first
+    from 0). Small numbers compress well, and one posting is decoded without touching the others.
+    """
+
+    def __init__(self, counts: np.ndarray, gaps: np.ndarray):
+        self.counts = counts
+        self.gaps = gaps
+        self.offsets = np.cumsum(counts, dtype=np.int64) - counts
+
+    def get(self, posting: int) -> list[int]:
+        start = int(self.offsets[posting])
+        return np.cumsum(self.gaps[start : start + int(self.counts[posting])], dtype=np.int64).tolist()
+
+
+def group_words(word_documents: Counter, stop_words: set[str], index: Mapping) -> dict[str, list[str]]:
+    """The index stores stems ("comput"). This leads back to the words people read and type, the most
+    widespread first."""
+    vocabulary = [word for word in word_documents if word not in stop_words]
+    words_by_stem: dict[str, list[str]] = defaultdict(list)
+    for word, stem in zip(vocabulary, stemming(vocabulary)):
+        if stem in index:
+            words_by_stem[stem].append(word)
+    for words in words_by_stem.values():
+        words.sort(key=lambda word: (-word_documents[word], word))
+    return dict(words_by_stem)
+
+
 class Collection:
     def __init__(
         self,
         documents: dict[int, Document],
-        index: dict,
+        index: TermIndex,
+        words_by_stem: dict[str, list[str]],
         word_documents: Counter,
         stop_words: set[str],
         spellings: dict[str, set[str]] | None = None,
+        positions: "Positions | Callable[[], Positions] | None" = None,
     ):
         self.documents = documents
         self.index = index
         self.stop_words = stop_words
-        self.postings = sum(len(postings) for postings in index.values())
+        self.postings = len(index.columns)
         self.total_words = sum(document.length for document in documents.values())
 
-        # The index stores stems ("comput"). These maps lead back to the words people read and type.
-        vocabulary = [word for word in word_documents if word not in stop_words]
-        self.words: dict[str, str] = {}
-        words_by_stem: dict[str, list[str]] = defaultdict(list)
-        for word, stem in zip(vocabulary, stemming(vocabulary)):
-            if stem in index:
-                self.words[word] = stem
-                words_by_stem[stem].append(word)
-        for words in words_by_stem.values():
-            words.sort(key=lambda word: (-word_documents[word], word))
-        self.words_by_stem = dict(words_by_stem)
+        self.words_by_stem = words_by_stem
+        self.words: dict[str, str] = {word: stem for stem, words in words_by_stem.items() for word in words}
         self.word_documents = word_documents
         # Words are folded ("godel"); the text also holds them with accents ("gödel").
         self.spellings = spellings or {}
@@ -78,36 +189,38 @@ class Collection:
         self.directory = sorted(
             word for word in self.words if len(word) > 2 and word.isalpha() and word_documents[word] >= minimum
         )
+        self._positions = positions
+        self._positions_lock = threading.Lock()
         self.rank = shared_cache(maxsize=64)(self._rank)
         self.tally = shared_cache(maxsize=64)(self._tally)
-        self._flatten()
+        self._weigh()
 
-    def _flatten(self) -> None:
-        """The index once more, as plain arrays with the weight of every posting, so broad patterns are added up quickly."""
-        self.column = {doc_id: number for number, doc_id in enumerate(self.documents)}
-        self._row = {term: number for number, term in enumerate(self.index)}
-        sizes, average = document_lengths(self.index)  # the ranking module keeps this for its own use too
-        columns, counts, lengths, rarities = array("i"), array("i"), array("q"), array("d")
-        for postings in self.index.values():
-            before = len(columns)
-            for doc_id, posting in postings.items():
-                if doc_id in self.column:
-                    columns.append(self.column[doc_id])
-                    counts.append(posting["frequency"])
-            lengths.append(len(columns) - before)
-            rarities.append(inverse_document_frequency(len(self.documents), len(postings)))
-        self._columns, self._counts = np.array(columns, np.int32), np.array(counts, np.int32)
-        self._lengths = np.array(lengths, np.int64)
-        self._starts = np.cumsum(self._lengths) - self._lengths
-        document_size = np.array([sizes.get(doc_id, 0) for doc_id in self.documents], np.float64)
+    def _weigh(self) -> None:
+        """The weight of every posting, so that whole queries are added up by numpy at once."""
+        index = self.index
+        self.column = {doc_id: number for number, doc_id in enumerate(index.doc_ids)}
+        self._row = index.rows
+        self._columns, self._counts = index.columns, index.counts
+        self._lengths, self._starts = index.lengths, index.starts
+        # What ranking.scoring.document_lengths works out from the index: the indexed words of every
+        # document, and their average over the documents that have any.
+        size = len(index.doc_ids)
+        self._sizes = np.bincount(self._columns, self._counts, size).astype(np.int64)
+        indexed = int(np.count_nonzero(np.bincount(self._columns, minlength=size)))
+        self.average_length = int(self._sizes.sum()) / indexed if indexed else 0.0
+        # math.log, not np.log: the same function as the ranking module, to the last digit.
+        total = len(self.documents)
+        rarities = np.fromiter(
+            (inverse_document_frequency(total, df) for df in self._lengths.tolist()), np.float64, len(self._lengths)
+        )
         # The same weight as ranking.tf_idf.bm25_weight, for all postings at once.
         self._weights = saturated_term_frequency(
-            self._counts.astype(np.float64), document_size[self._columns], average
-        ) * np.repeat(np.array(rarities, np.float64), self._lengths)
+            self._counts.astype(np.float64), self._sizes.astype(np.float64)[self._columns], self.average_length
+        ) * np.repeat(rarities, self._lengths)
 
     def _tally(self, terms: tuple[str, ...]) -> tuple[np.ndarray, np.ndarray]:
         """Occurrences and score of these terms together, for every document in the order of ``column``."""
-        size = len(self.documents)
+        size = len(self.column)
         known = Counter(term for term in terms if term in self._row)
         if not known:
             return np.zeros(size), np.zeros(size)
@@ -121,21 +234,56 @@ class Collection:
         return np.bincount(columns, counts, size), np.bincount(columns, scores, size)
 
     def _rank(self, terms: tuple[str, ...]) -> list[dict]:
-        if len(terms) > BROAD_PATTERN:
-            return self._rank_broad(terms)
-        return rank_documents(terms, self.index, len(self.documents))
+        """The same result as ranking.rank_documents, worked out by numpy for all terms at once.
 
-    def _rank_broad(self, terms: tuple[str, ...]) -> list[dict]:
-        """The same result as rank_documents, for patterns such as *ing that stand for thousands of terms.
-
-        rank_documents adds up one document of one term at a time; here numpy does it for all of them.
-        tests/test_api.py checks that both agree.
+        rank_documents adds up one document of one term at a time, which takes seconds for patterns
+        such as *ing that stand for thousands of terms. The sums are made in the same order, so the
+        scores agree to the last digit; tests/test_api.py checks it.
         """
         hits, scores = self.tally(terms)
         rows = [
             {"doc_id": doc_id, "score": float(scores[number])} for doc_id, number in self.column.items() if hits[number]
         ]
         return sorted(rows, key=lambda row: (-row["score"], str(row["doc_id"])))
+
+    # What the index says about one term, without reading all of it.
+
+    def _place(self, stem: str, doc_id) -> int | None:
+        """The number of the posting of ``stem`` in ``doc_id``, if there is one."""
+        row, column = self._row.get(stem), self.column.get(doc_id)
+        if row is None or column is None:
+            return None
+        part = self.index.span(row)
+        place = part.start + int(np.searchsorted(self._columns[part], column))
+        return place if place < part.stop and self._columns[place] == column else None
+
+    def frequency(self, stem: str, doc_id) -> int:
+        place = self._place(stem, doc_id)
+        return 0 if place is None else int(self._counts[place])
+
+    def document_frequency(self, stem: str) -> int:
+        row = self._row.get(stem)
+        return 0 if row is None else int(self._lengths[row])
+
+    def occurrences(self, stem: str) -> int:
+        row = self._row.get(stem)
+        return 0 if row is None else int(self._counts[self.index.span(row)].sum())
+
+    def indexed_length(self, doc_id) -> int:
+        """The document's length as the ranking counts it: its indexed words, without stop words."""
+        column = self.column.get(doc_id)
+        return 0 if column is None else int(self._sizes[column])
+
+    def positions_table(self) -> Positions | None:
+        with self._positions_lock:
+            if callable(self._positions):  # saved collections read them the first time they are needed
+                self._positions = self._positions()
+        return self._positions
+
+    def positions(self, stem: str, doc_id) -> list[int]:
+        place = self._place(stem, doc_id)
+        table = self.positions_table() if place is not None else None
+        return [] if table is None else table.get(place)
 
     def stems_matching(self, pattern: str) -> list[str]:
         """What a wildcard pattern stands for, decided exactly as retrieval.wildcard_search does."""
@@ -227,14 +375,20 @@ def build_collection(documents_file, index_file, report=lambda step: None) -> Co
             )
 
     report("Opening the inverted index")
-    index = load_index(index_file)
+    index, positions = TermIndex.from_dict(load_index(index_file), documents)
 
     report("Sorting the vocabulary")
-    return Collection(documents, index, word_documents, get_stop_words(), dict(spellings))
+    stop_words = get_stop_words()
+    words_by_stem = group_words(word_documents, stop_words, index)
+    return Collection(documents, index, words_by_stem, word_documents, stop_words, dict(spellings), positions)
 
 
 class Store:
-    """Loads the collection on a background thread, so the interface can show progress."""
+    """Loads the collection, so the interface can show progress while it takes long.
+
+    Saved collections (app.services.serving) load in a second or two, before the first request.
+    Otherwise the files the indexing step writes are read on a background thread.
+    """
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
@@ -244,25 +398,37 @@ class Store:
         self.collection: Collection | None = None
 
     def start(self) -> None:
-        threading.Thread(target=self.load, name="collection-loader", daemon=True).start()
+        from app.services import serving
+
+        if serving.available(config.SERVING_DIR):
+            self.load()
+        else:
+            threading.Thread(target=self.load, name="collection-loader", daemon=True).start()
 
     def load(self) -> None:
+        from app.services import serving
+
         with self._lock:
             if self.state == "ready":
                 return
             self.state, self.step = "loading", "Starting"
-            names = {"documents": config.DOCUMENTS_FILE, "index": config.INDEX_FILE}
-            self.missing = [name for name, path in names.items() if not path.is_file()]
-            if self.missing:
-                self.state = "missing"
-                return
+            self.missing = []
+            if serving.available(config.SERVING_DIR):
+                build = lambda: serving.load(config.SERVING_DIR, self._report)
+            else:
+                names = {"documents": config.DOCUMENTS_FILE, "index": config.INDEX_FILE}
+                self.missing = [name for name, path in names.items() if not path.is_file()]
+                if self.missing:
+                    self.state = "missing"
+                    return
+                build = lambda: build_collection(config.DOCUMENTS_FILE, config.INDEX_FILE, self._report)
 
             started = time.perf_counter()
             # Millions of small objects are created here and all of them stay alive,
             # so letting the garbage collector scan them repeatedly only costs time.
             gc.disable()
             try:
-                self.collection = build_collection(config.DOCUMENTS_FILE, config.INDEX_FILE, self._report)
+                self.collection = build()
                 self.state = "ready"
                 logger.info("Collection ready in %.1fs", time.perf_counter() - started)
             except Exception:
@@ -275,10 +441,20 @@ class Store:
     def _report(self, step: str) -> None:
         self.step = step
 
-    def get(self) -> Collection:
-        if self.collection is None:
-            raise NotReadyError("The search index is not loaded yet.")
+    def current(self) -> Collection | None:
+        """The collection, if it is ready. A saved one is loaded here when it isn't yet: hosts that start
+        a process for a request, such as serverless functions, may never run the startup hook."""
+        from app.services import serving
+
+        if self.collection is None and self.state == "loading" and serving.available(config.SERVING_DIR):
+            self.load()
         return self.collection
+
+    def get(self) -> Collection:
+        collection = self.current()
+        if collection is None:
+            raise NotReadyError("The search index is not loaded yet.")
+        return collection
 
 
 store = Store()

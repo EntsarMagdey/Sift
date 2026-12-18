@@ -12,6 +12,8 @@ DOCUMENTS_FILE = Path(
     os.getenv("IR_DOCUMENTS_FILE") or PROJECT_ROOT / "data" / "processed" / "parsed_documents.jsonl"
 )
 INDEX_FILE = Path(os.getenv("IR_INDEX_FILE") or PROJECT_ROOT / "data" / "index" / "inverted_index.json")
+# The same collection saved by scripts/build_serving_data.py; read instead of the two files above when present.
+SERVING_DIR = Path(os.getenv("IR_SERVING_DIR") or PROJECT_ROOT / "data" / "serving")
 MAP_FILE = Path(__file__).resolve().parents[1] / "data" / "map.json"
 FRONTEND_DIST = PROJECT_ROOT / "frontend" / "dist"
 

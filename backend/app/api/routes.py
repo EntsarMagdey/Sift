@@ -49,7 +49,7 @@ def _usable_examples(collection: Collection) -> list[str]:
 @router.get("/stats", response_model=Stats, tags=["system"])
 def stats():
     """Figures about the collection and the searches so far, or the loading progress."""
-    collection = store.collection
+    collection = store.current()
     if collection is None:
         return Stats(state=store.state, step=store.step, missing=store.missing, version=API_VERSION)
     return Stats(

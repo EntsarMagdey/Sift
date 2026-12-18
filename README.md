@@ -137,6 +137,16 @@ python scripts/download_assets.py
 This downloads the parsed documents, cleans them and builds the index (about 8 minutes the first time). Files
 that are already there are kept.
 
+Then save the collection in the form the server loads in a second or two, instead of about a minute:
+
+```bash
+python scripts/build_serving_data.py
+```
+
+This writes `data/serving/` (about 60 MB) and checks that it ranks a few hundred searches exactly like the
+index it was made from. Run it again whenever the index changes. Without it the server still works, from the
+files above.
+
 ### 3. Run Sift
 
 ```bash
@@ -148,8 +158,8 @@ cd ..
 python -m uvicorn app.main:app --app-dir backend
 ```
 
-Open <http://127.0.0.1:8000>. The page shows a loading screen for about a minute while the index is read into
-memory. The API is documented at <http://127.0.0.1:8000/docs>.
+Open <http://127.0.0.1:8000>. Without `data/serving/`, the page shows a loading screen for about a minute while
+the index is read into memory. The API is documented at <http://127.0.0.1:8000/docs>.
 
 For development, run the API with `--reload` and, in `frontend/`, `npm run dev`
 (<http://localhost:5173>, which forwards `/api` to port 8000).
@@ -163,6 +173,7 @@ For development, run the API with `--reload` and, in `frontend/`, `npm run dev`
 | Export to JSONL | `python export_jsonl.py` | [docs/parsing_and_database.md](docs/parsing_and_database.md) |
 | Clean an older export | `python scripts/clean_documents.py` | [docs/system_architecture.md](docs/system_architecture.md#text-cleaning) |
 | Build the index | `python build_index.py` | [docs/indexing.md](docs/indexing.md) |
+| Save it for the server | `python scripts/build_serving_data.py` | `backend/app/services/serving.py` |
 
 ## The interface
 

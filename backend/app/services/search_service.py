@@ -6,7 +6,7 @@ from app.core.cache import shared_cache
 from app.services import text_service
 from app.services.collection import Collection, Document
 from app.services.query_service import Analysis, analyse, analyse_checked, check_pattern
-from indexing.preprocessing import case_folding, remove_punctuation, remove_stop_words, stemming
+from indexing.preprocessing import case_folding, remove_punctuation, stemming
 from indexing.tokenizer import tokenize
 from ranking.tf_idf import inverse_document_frequency
 
@@ -175,17 +175,18 @@ def explain(text: str, collection: Collection) -> dict:
     """Run a sentence through the project's preprocessing and keep the result of every step."""
     tokens = tokenize(text)
     folded = case_folding(remove_punctuation(tokens))
-    kept = remove_stop_words(folded)
+    # The stop words of indexing.preprocessing.remove_stop_words, kept with the collection.
+    kept = [word for word in folded if word not in collection.stop_words]
     terms = []
     for word, stem in zip(kept, stemming(kept)):
-        postings = collection.index.get(stem, {})
+        df = collection.document_frequency(stem)
         terms.append(
             {
                 "word": word,
                 "stem": stem,
-                "documents": len(postings),
-                "occurrences": sum(posting["frequency"] for posting in postings.values()),
-                "idf": inverse_document_frequency(len(collection.documents), len(postings)),
+                "documents": df,
+                "occurrences": collection.occurrences(stem),
+                "idf": inverse_document_frequency(len(collection.documents), df),
             }
         )
     return {"tokens": tokens, "folded": folded, "kept": kept, "terms": terms}

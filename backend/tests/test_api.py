@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from app.core import config
 from app.core.cache import shared_cache
 from app.main import app
-from app.services import text_service
+from app.services import serving, text_service
 from app.services.collection import Document, build_collection, store
 from app.services.query_service import analyse
 from indexing.inverted_index import build_inverted_index, save_index
@@ -31,8 +31,10 @@ TEXTS = {
 }
 
 
-@pytest.fixture(scope="module")
-def collection(tmp_path_factory):
+# Every test runs twice: on the collection build_collection works out from the indexing step's files,
+# and on the same collection saved by app.services.serving and loaded again, as the server uses it.
+@pytest.fixture(scope="module", params=["built", "saved"])
+def collection(request, tmp_path_factory):
     folder = tmp_path_factory.mktemp("data")
     documents, index = folder / "docs.jsonl", folder / "index.json"
     with open(documents, "w", encoding="utf-8") as file:
@@ -40,7 +42,11 @@ def collection(tmp_path_factory):
             record = {"doc_id": doc_id, "title": f"Doc {doc_id} - Wikipedia", "url": f"https://x/{doc_id}", "content": content}
             file.write(json.dumps(record) + "\n")
     save_index(build_inverted_index({i: preprocess_with_positions(text) for i, text in TEXTS.items()}), index)
-    return build_collection(documents, index)
+    built = build_collection(documents, index)
+    if request.param == "built":
+        return built
+    serving.save(built, folder / "serving")
+    return serving.load(folder / "serving")
 
 
 @pytest.fixture
@@ -228,6 +234,7 @@ def test_unknown_api_address_is_not_the_interface(client):
 def test_missing_data_is_reported(monkeypatch, tmp_path):
     monkeypatch.setattr(config, "DOCUMENTS_FILE", tmp_path / "none.jsonl")
     monkeypatch.setattr(config, "INDEX_FILE", tmp_path / "none.json")
+    monkeypatch.setattr(config, "SERVING_DIR", tmp_path / "none")
     monkeypatch.setattr(store, "collection", None)
     monkeypatch.setattr(store, "state", "loading")
     store.load()
@@ -239,7 +246,7 @@ def test_missing_data_is_reported(monkeypatch, tmp_path):
 
 def test_broad_patterns_rank_like_the_ranking_module(collection):
     terms = (*collection.index, *list(collection.index)[:3])
-    assert collection._rank_broad(terms) == rank_documents(terms, collection.index, len(collection.documents))
+    assert collection._rank(terms) == rank_documents(terms, collection.index, len(collection.documents))
 
 
 def test_tokens_hold_no_punctuation():
