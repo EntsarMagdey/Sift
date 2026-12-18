@@ -77,8 +77,9 @@ Example: the three best of 1,482 results for `data mining`.
                  FastAPI backend (/api) ──► React interface
 ```
 
-The data files are published as GitHub Releases rather than committed; see [data/README.md](data/README.md).
-The search path runs from the JSONL file and the saved index, so searching needs no database.
+The large data files (the crawled pages, the parsed documents and the full index) are published as GitHub
+Releases rather than committed. The collection the server reads, `data/serving/` (about 60 MB), is committed, so
+Sift runs straight after cloning; see [data/README.md](data/README.md). Searching needs no database.
 
 ## Repository structure
 
@@ -99,7 +100,7 @@ Information-Retrieval-System/
 ├── scripts/                  Data download, document cleaning, archive map
 │   └── checks/               Checks of the parser on the full dataset
 ├── tests/                    Unit tests of the modules above
-├── data/                     raw/, processed/, index/ (not committed, see data/README.md)
+├── data/                     serving/ (committed); raw/, processed/, index/ (Releases, see data/README.md)
 ├── docs/                     Architecture, module guides, screenshots
 ├── .github/workflows/ci.yml  Tests, lint and build on every push
 ├── main.py                   Parse the HTML pages and store them in SQL Server
@@ -130,7 +131,10 @@ pip install -r backend/requirements.txt
 
 `backend/requirements.txt` includes the root `requirements.txt`.
 
-### 2. Get the data
+### 2. Get the data (only to rebuild the collection)
+
+`data/serving/` is already in the repository, so the server can run without this step: skip to step 3.
+The full data is needed only to rebuild the index or the saved collection.
 
 ```bash
 python scripts/download_assets.py
@@ -139,7 +143,7 @@ python scripts/download_assets.py
 This downloads the parsed documents, cleans them and builds the index (about 8 minutes the first time). Files
 that are already there are kept.
 
-Then save the collection in the form the server loads in a second or two, instead of about a minute:
+Then save the collection again in the form the server loads in a second or two, instead of about a minute:
 
 ```bash
 python scripts/build_serving_data.py

@@ -1,8 +1,11 @@
 # Data
 
-The data files are too large for the repository. They are published as
+Most data files are too large for the repository. They are published as
 [GitHub Releases](https://github.com/EntsarMagdey/Information-Retrieval-System/releases) and kept out of Git
-by `.gitignore`. Only the empty folders are committed.
+by `.gitignore`. Only their empty folders are committed.
+
+The exception is `serving/`, the collection in the form the server loads in a second or two. It is committed
+(about 60 MB), so the server and the website run straight after cloning, without the files below.
 
 ## Getting the data
 
@@ -24,8 +27,10 @@ time). Running it again keeps the files that are already there.
 | `processed/parsed_documents.jsonl` | `main.py`, `export_jsonl.py`, `scripts/clean_documents.py` | One document per line: `doc_id`, `url`, `title`, `content`, `language`, `source`, `html_file` |
 | `index/inverted_index.json` | `build_index.py` | `term → doc_id → {frequency, positions}`: 191,882 terms, 2,905,476 postings, about 165 MB |
 | `index/vocabulary.json` | `build_index.py` | Every indexed word with its stem, for wildcard search |
+| `serving/` (committed) | `scripts/build_serving_data.py` | The index, the word list and the article texts in the form the server loads quickly |
 
-`raw/` is needed only to parse the pages again. Searching and the web interface use `processed/` and `index/`.
+`raw/` is needed only to parse the pages again. Searching and the web interface use `serving/`, or
+`processed/` and `index/` when it is missing.
 
 ## Licence of the text
 
