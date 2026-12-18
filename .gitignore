@@ -1,19 +1,35 @@
+# Python
 __pycache__/
 *.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environment
 .venv/
 venv/
+env/
+
+# Environment variables
 .env
+.env.*
+!.env.example
+
+# IDE and OS
 .vscode/
 .idea/
+.DS_Store
+Thumbs.db
 
-# Generated datasets and indexes (do not commit large files)
+# Data: published as GitHub Releases (see data/README.md), too large for the repository
 data/raw/*
-data/processed/*
-data/index/*
 !data/raw/.gitkeep
+data/processed/*
 !data/processed/.gitkeep
+data/index/*
 !data/index/.gitkeep
 
+# Local databases
 *.db
 *.sqlite
 *.sqlite3
