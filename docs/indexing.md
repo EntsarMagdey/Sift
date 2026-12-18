@@ -1,6 +1,6 @@
-### Person 4 – Inverted Index
+# Inverted index (Person 4)
 
-#### 1. Module Overview
+## 1. Module Overview
 
 This module builds the **Inverted Index**, the data structure that maps every term to the documents it appears in. Searching, TF-IDF ranking and wildcard search all depend on it.
 
@@ -10,7 +10,7 @@ It takes the preprocessed terms from Person 3 and produces, for every term and e
 - `frequency` (number of occurrences of the term in the document)
 - `positions` (zero-based positions of the term in the document)
 
-#### 2. Implemented Features
+## 2. Implemented Features
 
 - Build a positional inverted index from preprocessed documents.
 - Count the term frequency in each document.
@@ -19,7 +19,7 @@ It takes the preprocessed terms from Person 3 and produces, for every term and e
 - Load the saved index and restore `doc_id` values as integers.
 - Build the index for the full 3000-document dataset with one command.
 
-#### 3. Main Files
+## 3. Main Files
 
 | File                         | Description                                                                  |
 | ---------------------------- | ---------------------------------------------------------------------------- |
@@ -27,7 +27,7 @@ It takes the preprocessed terms from Person 3 and produces, for every term and e
 | `build_index.py`             | Reads `parsed_documents.jsonl`, preprocesses it, builds and saves the index. |
 | `tests/test_indexing.py`     | Unit tests for building, saving and loading.                                 |
 
-#### 4. Index Structure
+## 4. Index Structure
 
 ```python
 {
@@ -110,7 +110,7 @@ It takes the preprocessed terms from Person 3 and produces, for every term and e
 
 `index[term][doc_id]["frequency"]` and `index[term][doc_id]["positions"]`.
 
-#### 5. Main Functions
+## 5. Main Functions
 
 | Function                          | Description                                                                               |
 | --------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -118,7 +118,7 @@ It takes the preprocessed terms from Person 3 and produces, for every term and e
 | `save_index(index, path=None)`    | Saves the index as JSON. Default path: `data/index/inverted_index.json`.                  |
 | `load_index(path=None)`           | Loads the saved index. Returns `{}` if the file does not exist.                           |
 
-#### 6. How to Get the Index
+## 6. How to Get the Index
 
 The index file is large, so it is provided through GitHub Releases and is **not stored in the repository**.
 
@@ -147,7 +147,7 @@ python build_index.py --input path/to/parsed_documents.jsonl
 python build_index.py --compact-positions
 ```
 
-#### 7. How to Use the Index in Other Modules
+## 7. How to Use the Index in Other Modules
 
 ```python
 from indexing.inverted_index import load_index
@@ -165,7 +165,7 @@ all_terms = index.keys()                  # all terms (for wildcard search)
 - `doc_id` keys are integers.
 - Load the index once at start-up, not on every query.
 
-#### 8. Positional Indexing Notes
+## 8. Positional Indexing Notes
 
 `build_index.py` uses `preprocess_with_positions()` by default, as recommended in Person 3's integration guide. Positions are therefore zero-based positions in the **original token sequence, before stop-word removal**. Stop words are not indexed, but they still occupy a position.
 
@@ -173,7 +173,7 @@ Example: `"data mining is data science"` gives positions `[0, 3]` for `data` (`i
 
 With `--compact-positions`, positions are counted **after** stop-word removal, so the same example gives `[0, 2]`.
 
-#### 9. Results on the Full Dataset
+## 9. Results on the Full Dataset
 
 | Measure                        | Value           |
 | ------------------------------ | --------------- |
@@ -187,7 +187,7 @@ These figures are for the cleaned documents (without edit links and closing sect
 
 The build script reloads the saved file and checks that it is identical to the index in memory.
 
-#### 10. Testing
+## 10. Testing
 
 ```bash
 python -m unittest tests.test_indexing -v
@@ -199,7 +199,7 @@ python -m unittest tests.test_indexing -v
 
 The tests cover the example in the module specification, frequency and positions, empty input, `(term, position)` input, saving/loading, and a missing index file.
 
-#### 11. Notes and Limitations
+## 11. Notes and Limitations
 
 - The index file is large and is **not committed to the repository** (`data/index/` is in `.gitignore`). It is provided through GitHub Releases (see section 6). Do not commit it.
 - The index is stored as JSON. Loading a file of this size takes time and uses a lot of memory, so load it once.

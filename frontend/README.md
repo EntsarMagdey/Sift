@@ -1,6 +1,6 @@
-# Recto: the search interface
+# Sift: the search interface
 
-React interface for the Information Retrieval project. It shows the collection as a 3D archive in which every sheet is one article. A search lights up the matching sheets, and the best ones step forward as printed pages with the query words highlighted. (The recto is the front of a page.) The interface sends searches to the Python engine and shows what comes back. All matching and ranking happens in Python.
+React interface for the Information Retrieval project. It shows the collection as a 3D archive in which every sheet is one article. A search lights up the matching sheets, and the best ones step forward as printed pages with the query words highlighted. The interface sends searches to the Python engine and shows what comes back. All matching and ranking happens in Python.
 
 Built with React, Vite, JavaScript, Tailwind CSS, React Router, Axios, Framer Motion, Lucide and Three.js (for the archive).
 
@@ -53,6 +53,8 @@ Every request is in `src/services/searchService.js`. If an address or a field ch
 | `GET /api/directory` | Word suggestions on the home page |
 | `GET /api/archive` | Where every article stands |
 | `GET /api/preview?q=...&mode=...` | Matches and the five best pages while a query is typed; not counted as a search |
+| `GET /api/documents/:id/score?q=...&mode=...` | Every number in the document's score, for the score window |
+| `GET /api/terms/:word` | What the index holds for one word, on the Index page |
 | `GET /api/explain` | The step by step example on the About page |
 | `POST /api/reload` | "Check again" after the data files were missing |
 
@@ -94,7 +96,7 @@ src/
 ├── context/         theme, server state and figures
 ├── hooks/           searching, caching, history, stepping through matches
 ├── stage/           the 3D scene: archive.js (the sheets), page.js (printed pages), scene.js (camera, movement), store.js (what pages ask for)
-├── pages/           Home, SearchResults, DocumentDetails, About, NotFound
+├── pages/           Home, SearchResults, DocumentDetails, IndexExplorer, About, NotFound
 ├── services/        searchService.js: every request to the backend
 └── utils/           formatting, colours, reading and checking queries
 ```
@@ -104,9 +106,10 @@ src/
 | `/` | Home |
 | `/search?q=comput*&mode=wildcard&sort=title&page=2` | Results |
 | `/document/9?q=artificial+intelligence` | One document |
+| `/index?w=learning` | What the inverted index holds for one word |
 | `/about` | How a query is processed, and the ranking formula |
 
-Search history and the theme are kept in the browser's localStorage.
+Search history and a theme chosen with the switch are kept in the browser's localStorage. Until a theme is chosen, the page follows the device's light or dark setting.
 
 ## The archive
 
@@ -119,7 +122,7 @@ python scripts/build_map.py
 
 Without a fitting map, articles are spread evenly. Without WebGL the pages work the same, on a plain background.
 
-The pause button in the top bar stops all movement, and the browser remembers the choice. Visitors whose system asks for less motion get a still archive from the start, and so do computers without a graphics card. A still archive is only drawn when something changes.
+Visitors whose system asks for less motion get a still archive, and so do computers without a graphics card. A still archive is only drawn when something changes.
 
 The interface is black and white; the only colours are the highlighters, one per query word. They are set as `--mark-0` to `--mark-5` in `src/index.css`.
 
