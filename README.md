@@ -84,7 +84,7 @@ Sift runs straight after cloning; see [data/README.md](data/README.md). Searchin
 ## Repository structure
 
 ```text
-Information-Retrieval-System/
+Sift/
 ├── crawler/                  Breadth-first Wikipedia crawler, robots.txt and page checks (own tests)
 ├── parser/                   HTML parsing, text cleaning, language detection
 ├── database/                 SQL Server schema and document storage
@@ -119,8 +119,8 @@ Information-Retrieval-System/
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/EntsarMagdey/Information-Retrieval-System.git
-cd Information-Retrieval-System
+git clone https://github.com/EntsarMagdey/Sift.git
+cd Sift
 
 python -m venv .venv
 .venv\Scripts\activate          # Windows

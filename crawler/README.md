@@ -1,6 +1,6 @@
 # Web Crawler
 
-A Python web crawler for collecting English Wikipedia articles as part of the Information Retrieval System project.
+A Python web crawler for collecting English Wikipedia articles as part of Sift, the team's information retrieval project.
 
 The crawler uses Breadth-First Search (BFS) to discover pages and saves accepted documents as HTML files with their metadata.
 
@@ -53,7 +53,7 @@ Source: [English Wikipedia](https://en.wikipedia.org/)
 
 The dataset contains 3000 documents from different topics, including computer science, technology, science, history, and geography. All accepted documents passed the English language filter.
 
-Download the dataset from the [Releases section](https://github.com/EntsarMagdey/Information-Retrieval-System/releases/tag/dataset-v1.0).
+Download the dataset from the [Releases section](https://github.com/EntsarMagdey/Sift/releases/tag/dataset-v1.0).
 
 Extract `Wikipedia_Crawled_Dataset.zip` into `data/raw/`.
 

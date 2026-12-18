@@ -1,7 +1,7 @@
 # Data
 
 Most data files are too large for the repository. They are published as
-[GitHub Releases](https://github.com/EntsarMagdey/Information-Retrieval-System/releases) and kept out of Git
+[GitHub Releases](https://github.com/EntsarMagdey/Sift/releases) and kept out of Git
 by `.gitignore`. Only their empty folders are committed.
 
 The exception is `serving/`, the collection in the form the server loads in a second or two. It is committed

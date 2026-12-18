@@ -25,13 +25,13 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
-REPOSITORY = "EntsarMagdey/Information-Retrieval-System"
+REPOSITORY = "EntsarMagdey/Sift"
 API_URL = f"https://api.github.com/repos/{REPOSITORY}/releases?per_page=100"
 ROOT = Path(__file__).resolve().parents[1]
 DATASET_PATH = ROOT / "data" / "processed" / "parsed_documents.jsonl"
 INDEX_PATH = ROOT / "data" / "index" / "inverted_index.json"
 VOCABULARY_PATH = INDEX_PATH.with_name("vocabulary.json")
-USER_AGENT = "IR-System-Assets-Setup/1.0"
+USER_AGENT = "Sift-Assets-Setup/1.0"
 RETRIES = 5
 _TOKEN = None
 _TOKEN_CHECKED = False

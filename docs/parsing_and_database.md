@@ -100,7 +100,7 @@ python export_jsonl.py
 
 The processed dataset is available as a GitHub Release:
 
-**[Download Parsed Dataset v1.0](https://github.com/EntsarMagdey/Information-Retrieval-System/releases/tag/parsed-data-v1.0)**
+**[Download Parsed Dataset v1.0](https://github.com/EntsarMagdey/Sift/releases/tag/parsed-data-v1.0)**
 
 ### Dataset Details
 - Total documents: 3000.
@@ -120,7 +120,7 @@ The processed dataset is available as a GitHub Release:
 ### How to Get the Processed Dataset
 
 **Option 1: GitHub Releases**
-1. Open the [Parsed Dataset v1.0 Release](https://github.com/EntsarMagdey/Information-Retrieval-System/releases/tag/parsed-data-v1.0).
+1. Open the [Parsed Dataset v1.0 Release](https://github.com/EntsarMagdey/Sift/releases/tag/parsed-data-v1.0).
 2. Download `parsed_documents.jsonl` from the Assets section.
 3. Place the downloaded file in the project's `data/processed/` directory.
 

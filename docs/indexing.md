@@ -124,7 +124,7 @@ The index file is large, so it is provided through GitHub Releases and is **not 
 
 **Option 1: Download the ready-made index (recommended, no waiting)**
 
-1. Open the [Inverted Index v1.0 Release](https://github.com/EntsarMagdey/Information-Retrieval-System/releases/tag/inverted-index-v1.0).
+1. Open the [Inverted Index v1.0 Release](https://github.com/EntsarMagdey/Sift/releases/tag/inverted-index-v1.0).
 2. Download the index file from the Assets section.
 3. If it is a zip file, extract it.
 4. Place `inverted_index.json` in `data/index/`.
