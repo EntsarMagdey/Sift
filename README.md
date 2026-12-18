@@ -6,6 +6,8 @@
 
 **A search engine over 3,000 English Wikipedia articles, built from the crawler to the ranked result.**
 
+**[Try it live: sift-swart-mu.vercel.app](https://sift-swart-mu.vercel.app)**
+
 ![Python](https://img.shields.io/badge/Python-3.11+-3776AB?logo=python&logoColor=white)
 ![NLTK](https://img.shields.io/badge/NLTK-Porter%20stemmer-154F5B)
 ![FastAPI](https://img.shields.io/badge/FastAPI-API-009688?logo=fastapi&logoColor=white)
