@@ -1,5 +1,6 @@
 
 import string
+import unicodedata
 import nltk
 from nltk.corpus import stopwords
 from nltk.stem import PorterStemmer
@@ -28,9 +29,22 @@ def remove_punctuation(tokens):
     ]
 
 
+# Letters that have no accent to take off, but an English spelling.
+_SPELLED_OUT = str.maketrans({"ß": "ss", "æ": "ae", "œ": "oe", "ø": "o", "ł": "l", "đ": "d", "ð": "d", "þ": "th", "ı": "i"})
+
+
+def fold_letters(word):
+    """Lowercase a word and write it without accents: "Gödel" -> "godel", "Café" -> "cafe"."""
+    word = word.lower()
+    if word.isascii():
+        return word
+    folded = unicodedata.normalize("NFKD", word.translate(_SPELLED_OUT)).encode("ascii", "ignore").decode()
+    return folded or word  # a letter without any Latin reading stays as it is
+
+
 def case_folding(tokens):
-    """Convert all tokens to lowercase."""
-    return [token.lower() for token in tokens]
+    """Convert all tokens to lowercase and remove accents, so that "Gödel" and "Godel" are one word."""
+    return [fold_letters(token) for token in tokens]
 
 
 def remove_stop_words(tokens):

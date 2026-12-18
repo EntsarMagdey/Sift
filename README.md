@@ -69,12 +69,14 @@ Implemented the HTML parsing, language detection, and database storage module.
 - Extract document titles from HTML files using BeautifulSoup.
 - Extract readable article content.
 - Remove unnecessary HTML elements such as scripts, styles, tables, and navigation elements.
+- Remove Wikipedia's "[ edit ]" links and the closing sections (See also, Notes, References, External links ...), which are lists rather than article text (`parser/text_cleaning.py`).
 - Detect document language using `langdetect`.
 - Store parsed documents and metadata in SQL Server.
 - Export stored documents into JSON Lines (JSONL) format.
 
 **Main Files:**
 - `parser/html_parser.py` – HTML parsing and content extraction.
+- `parser/text_cleaning.py` – Removal of edit links and closing sections.
 - `parser/language_detector.py` – Language detection and English validation.
 - `database/database.py` – SQL Server connection.
 - `database/document_repository.py` – Document insertion operations.
@@ -125,7 +127,7 @@ The current implementation is English-focused and is designed to work with the p
 
 - Tokenization using Python Regular Expressions.
 - Punctuation removal.
-- Case Folding (converting tokens to lowercase).
+- Case Folding (converting tokens to lowercase and removing accents: "Gödel" becomes "godel").
 - English Stop Word Removal using NLTK.
 - Stemming using the NLTK Porter Stemmer.
 - Preservation of original token positions for positional inverted indexing.
@@ -255,16 +257,16 @@ python -m unittest tests.test_preprocessing -v
 
 **Latest Testing Results:**
 
-- Total tests: 7.
-- Passed: 7.
+- Total tests: 11.
+- Passed: 11.
 - Failed: 0.
 
 All preprocessing unit tests passed successfully.
 
 #### 11. Current Limitations
 
-- The tokenizer currently supports English alphabetic characters (A-Z, a-z) and numeric tokens (0-9).
-- Non-English letters are not supported by the current tokenization pattern.
+- The tokenizer supports Latin letters, accented ones included (é, ö, ñ, ł ...), and digits. Case folding removes the accents, so "Schrödinger" and "Schrodinger" are the same term.
+- Words in other scripts, such as Greek or Cyrillic, are not indexed.
 - English stop words and Porter Stemming are used.
 
 ---
@@ -278,7 +280,8 @@ All preprocessing unit tests passed successfully.
 | BeautifulSoup | HTML Parsing |
 | NLTK | Text Preprocessing |
 | SQL Server | Data Storage |
-| React | User Interface (Person 7) |
+| FastAPI | Search API |
+| React, JavaScript, Vite, Tailwind CSS, Three.js | User Interface (Person 7) |
 | Git & GitHub | Version Control |
 
 ---
@@ -300,6 +303,7 @@ Information-Retrieval-System/
 │
 ├── docs/
 ├── indexing/
+├── backend/                  # FastAPI server for the interface
 ├── frontend/                 # React interface (Person 7)
 │
 ├── parser/
@@ -308,11 +312,14 @@ Information-Retrieval-System/
 │
 ├── ranking/
 ├── retrieval/
+├── scripts/                  # data download, archive map
 ├── tests/
 │
 ├── .gitignore
+├── build_index.py
 ├── config.py
 ├── export_jsonl.py
+├── Indexing_README.md
 ├── main.py
 ├── README.md
 ├── requirements.txt
@@ -431,6 +438,40 @@ python export_jsonl.py
 
 ---
 
+### Running the Search Interface
+
+The interface is a React app in `frontend/`, served together with the search API by a FastAPI server in `backend/`. It needs Node.js 22 or newer once, to build the interface.
+
+```powershell
+pip install -r backend/requirements.txt
+python scripts/download_assets.py        # documents and index, skipped when already present
+
+cd frontend
+npm install
+npm run build
+cd ..
+
+python -m uvicorn app.main:app --app-dir backend
+```
+
+Open <http://127.0.0.1:8000>. The page shows a loading screen until the index is in memory.
+
+- **Home:** all articles as sheets in one 3D archive, with similar articles next to each other. While you type, matching sheets light up and the best five step forward as printed pages. Drag to turn the archive, click a sheet or a page to open its article.
+- **Results:** the ranked list beside the printed pages. Pointing at a result brings its page to the front. The waveform in each result shows where in the article the query words occur: move along it to read the text at that place, and click to open the article there. The score is broken down per word.
+- **Document:** the waveform stays in view as a scroll bar. Press `n` and `p` to move between matches, and `/` to search again.
+
+The interface calls this project's own preprocessing, ranking and wildcard matching, so it gives the same results as `retrieval/`.
+
+Setup and the API contract are described in [frontend/README.md](frontend/README.md). For development, run the API with `--reload` and `npm run dev` in `frontend/` (port 5173). API documentation is at `/docs`.
+
+```powershell
+pip install -r backend/requirements-dev.txt
+cd backend; python -m pytest             # API
+cd ../frontend; npm test                 # the interface in a real browser; the server must be running
+```
+
+---
+
 ## 📊 Expected Search Output
 
 Example query:
@@ -439,15 +480,15 @@ Example query:
 Query: Data Mining
 ```
 
-Expected results:
+Best three of 1,482 results:
 
-| Rank | Document ID | Score |
-|---|---|---|
-| 1 | Document 12 | 0.92 |
-| 2 | Document 7 | 0.85 |
-| 3 | Document 3 | 0.80 |
+| Rank | Document ID | Title | URL | Score |
+|---|---|---|---|---|
+| 1 | 305 | Data mining | <https://en.wikipedia.org/wiki/Data_mining> | 10.50 |
+| 2 | 946 | Discovery science | <https://en.wikipedia.org/wiki/Discovery_science> | 9.92 |
+| 3 | 1893 | Heavy equipment | <https://en.wikipedia.org/wiki/Heavy_equipment> | 9.69 |
 
-*The scores above are illustrative examples.*
+This is real output for the 3000 documents. A score is a sum of TF-IDF weights, one per query word. With raw term frequency, long articles that repeat one query word came first ("Mining" before "Data mining"). Term frequency is now limited and adjusted for document length, as in BM25; see [docs/system_architecture.md](docs/system_architecture.md#ranking).
 
 ---
 
@@ -478,7 +519,7 @@ The system will be tested to verify:
 
 ## 📌 Project Status
 
-**Implemented:** crawler, HTML parser, language detection, SQL Server storage, preprocessing, positional inverted index, TF-IDF ranking, and normal and wildcard search. The React user interface is being developed by Person 7. Full data flow requires the parsed dataset and a local index.
+**Implemented:** crawler, HTML parser, language detection, SQL Server storage, preprocessing, positional inverted index, TF-IDF ranking, and normal and wildcard search. The React user interface and its API are in `frontend/` and `backend/`. Full data flow requires the parsed dataset and a local index.
 
 ### Prepare Search Data
 
@@ -488,11 +529,11 @@ Large data files are kept in GitHub Releases rather than committed to the source
 python scripts/download_assets.py
 ```
 
-This downloads `parsed_documents.jsonl` and `inverted_index.zip` when they are missing, then extracts the index into `data/index/inverted_index.json`. The command is safe to rerun; existing files are kept. Normal search applies the same preprocessing pipeline as indexing. Wildcard search (`comput*`, `*ing`, `te?t`) compares the pattern with terms stored in the processed index vocabulary, so stemming affects which terms can match. Search results are ranked by summed TF-IDF using raw term frequency and smoothed IDF: `log((N + 1) / (DF + 1)) + 1`.
+This downloads `parsed_documents.jsonl` when it is missing and cleans it (`scripts/clean_documents.py`). The released index was made before the cleaning, so the script then builds the index with `build_index.py` (about 8 minutes), which also writes `data/index/vocabulary.json`. The command is safe to rerun; existing files are kept. Normal search applies the same preprocessing pipeline as indexing. Wildcard search (`comput*`, `*ing`, `te?t`) compares the pattern with the words of the documents in `vocabulary.json`, so `computer*` finds "computers" and `*ing` finds "computing"; the stems of the matching words are then ranked. Search results are ranked by summed TF-IDF with BM25 term frequency and smoothed IDF: `log((N + 1) / (DF + 1)) + 1`.
 
-The React frontend is being developed by Person 7 and can use the prepared local search data after this setup step.
+The search interface uses this data; see [Running the Search Interface](#running-the-search-interface).
 
-Focused checks can be run with `python -m unittest tests.test_indexing tests.test_ranking tests.test_retrieval -v`.
+Focused checks can be run with `python -m unittest tests.test_preprocessing tests.test_text_cleaning tests.test_indexing tests.test_ranking tests.test_retrieval -v`.
 
 ---
 

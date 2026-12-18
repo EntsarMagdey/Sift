@@ -1,0 +1,313 @@
+@import "tailwindcss";
+@import "@fontsource-variable/mona-sans/wdth.css";
+@import "@fontsource-variable/literata/opsz.css";
+
+@theme {
+  --font-sans: "Mona Sans Variable", "Segoe UI", sans-serif;
+  --font-serif: "Literata Variable", Georgia, serif;
+
+  /* The values live below, once per theme. */
+  --color-paper: var(--paper);
+  --color-sheet: var(--sheet);
+  --color-wash: var(--wash);
+  --color-rule: var(--rule);
+  --color-quiet: var(--quiet);
+  --color-ink: var(--ink);
+  --color-accent: var(--ink);
+  --color-on-accent: var(--paper);
+
+  --animate-settle: settle 0.5s ease-out both;
+  --animate-turn: turn 2.4s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+
+  @keyframes settle {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes turn {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: rotateY(72deg);
+    }
+    45%,
+    55% {
+      opacity: 1;
+      transform: rotateY(0);
+    }
+  }
+}
+
+/* Black and white. The only colours are the highlighters, one per query word. */
+:root {
+  color-scheme: dark;
+  --paper: #050506;
+  --sheet: #1a1a1d;
+  --wash: #232327;
+  --rule: #303035;
+  --quiet: #a1a1a8;
+  --ink: #f6f6f7;
+  --mark-0: #ffe14d;
+  --mark-1: #8bdcff;
+  --mark-2: #ffa3cb;
+  --mark-3: #a9ef7c;
+  --mark-4: #cdbbff;
+  --mark-5: #ffb877;
+  --mark-rest: #d5d5da;
+  /* The same colours as text. */
+  --ink-0: #ffe14d;
+  --ink-1: #8bdcff;
+  --ink-2: #ffa3cb;
+  --ink-3: #a9ef7c;
+  --ink-4: #cdbbff;
+  --ink-5: #ffb877;
+  --ink-rest: #d5d5da;
+  --bar: 5rem;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --paper: #f4f4f6;
+  --sheet: #ffffff;
+  --wash: #e6e6ea;
+  --rule: #d4d4da;
+  --quiet: #5f5f66;
+  --ink: #111113;
+  --ink-0: #8a6500;
+  --ink-1: #00698f;
+  --ink-2: #b3256b;
+  --ink-3: #3b7010;
+  --ink-4: #6240c4;
+  --ink-5: #a64a08;
+  --ink-rest: #55555c;
+}
+
+@media (width < 64rem) {
+  :root:has([data-bar-search]) {
+    --bar: 8rem;
+  }
+}
+
+@layer base {
+  body {
+    @apply bg-paper font-sans text-ink antialiased;
+  }
+
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background-color: var(--mark-0);
+    color: #000;
+  }
+}
+
+@layer components {
+  .display {
+    font-weight: 640;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    text-wrap: balance;
+  }
+
+  .title {
+    font-weight: 620;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+
+  /* A query word, under the highlighter it has everywhere. */
+  .hl {
+    background-color: var(--hl);
+    border-radius: 0.25em;
+    color: #000;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .reading .hl {
+    margin-inline: -0.1em;
+    padding: 0.04em 0.1em;
+  }
+
+  .reading .hl[data-current] {
+    outline: 3px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  .glass {
+    background-color: color-mix(in srgb, var(--sheet) 66%, transparent);
+    backdrop-filter: blur(28px) saturate(1.6);
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  }
+
+  /* Text that stands directly in front of the archive. */
+  .over-stage {
+    text-shadow:
+      0 0 0.2em var(--paper),
+      0 0 0.7em var(--paper),
+      0 0 1.4em var(--paper);
+  }
+
+  .link {
+    font-weight: 550;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 4px;
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* Scrollbars: a slim rounded thumb in the ink colour, no track, no arrows. */
+:root {
+  --thumb: color-mix(in srgb, var(--ink) 20%, transparent);
+  --thumb-hover: color-mix(in srgb, var(--ink) 38%, transparent);
+}
+
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+  background: transparent;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  min-height: 3rem;
+  border: 3.5px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: var(--thumb);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  border-width: 2.5px;
+  background-color: var(--thumb-hover);
+}
+
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Thinner inside small boxes, and clear of rounded corners. */
+:where(dialog, .scroll-soft)::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+dialog::-webkit-scrollbar-track {
+  margin-block: 1.75rem;
+}
+
+.scroll-soft::-webkit-scrollbar-track {
+  margin: 0.75rem;
+}
+
+:where(dialog, .scroll-soft) ::-webkit-scrollbar {
+  height: 8px;
+}
+
+/* Firefox has no pseudo-elements, only the two standard properties. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--thumb) transparent;
+  }
+}
+
+/* The search field's own clear button, which the page draws itself. */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration {
+  appearance: none;
+}
+
+/* Dialogs rise in and fade out, with their backdrop. */
+dialog[open] {
+  animation: rise 0.32s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+
+dialog[open]::backdrop {
+  animation: dim 0.32s ease-out both;
+}
+
+dialog[data-closing] {
+  animation: sink 0.2s ease-in both;
+}
+
+dialog[data-closing]::backdrop {
+  animation: dim 0.2s ease-in reverse both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem) scale(0.97);
+  }
+}
+
+@keyframes sink {
+  to {
+    opacity: 0;
+    transform: translateY(0.75rem) scale(0.98);
+  }
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Once the page moves, the floating bar gets a soft veil to stand on. */
+.bar-veil::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -2rem;
+  z-index: -1;
+  opacity: 0;
+  background: linear-gradient(var(--paper) 58%, color-mix(in srgb, var(--paper) 0%, transparent));
+  backdrop-filter: blur(12px);
+  mask-image: linear-gradient(#000 62%, transparent);
+  transition: opacity 0.3s ease;
+}
+
+.bar-veil[data-scrolled]::before {
+  opacity: 1;
+}
+
+/* Set by utils/motion.js: the system setting or the pause button. */
+:root[data-still] {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  .no-print,
+  [data-stage] {
+    display: none !important;
+  }
+}

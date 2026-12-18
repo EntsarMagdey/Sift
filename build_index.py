@@ -2,6 +2,7 @@
 
 Reads  : data/processed/parsed_documents.jsonl  (made by export_jsonl.py)
 Writes : data/index/inverted_index.json
+         data/index/vocabulary.json     (every word and its stem, for wildcard search)
 
 Usage:
     python build_index.py
@@ -15,7 +16,8 @@ import time
 from pathlib import Path
 
 from indexing.inverted_index import build_inverted_index, load_index, save_index
-from indexing.preprocessing import preprocess, preprocess_with_positions
+from indexing.preprocessing import case_folding, get_stop_words, preprocess, preprocess_with_positions, stemmer
+from indexing.tokenizer import tokenize
 
 
 DEFAULT_INPUT = Path(__file__).parent / "data" / "processed" / "parsed_documents.jsonl"
@@ -35,6 +37,17 @@ def load_documents(path, original_positions=True):
             documents[record["doc_id"]] = process(record.get("content") or "")
 
     return documents
+
+
+def build_vocabulary(path):
+    """{word: stem} for every word that is not a stop word, as wildcard search needs it."""
+    stop_words = get_stop_words()
+    words = set()
+    with open(path, "r", encoding="utf-8") as file:
+        for line in file:
+            if line.strip():
+                words.update(case_folding(tokenize(json.loads(line).get("content") or "")))
+    return {word: stemmer.stem(word) for word in sorted(words - stop_words)}
 
 
 def main():
@@ -60,11 +73,17 @@ def main():
     if load_index(path) != index:
         raise SystemExit("ERROR: saved index does not match the built index")
 
+    vocabulary = build_vocabulary(args.input)
+    vocabulary_path = Path(path).with_name("vocabulary.json")
+    with open(vocabulary_path, "w", encoding="utf-8") as file:
+        json.dump(vocabulary, file, ensure_ascii=False, separators=(",", ":"))
+
     postings = sum(len(docs) for docs in index.values())
     size_mb = Path(path).stat().st_size / 1024 / 1024
     print(f"Terms: {len(index)}")
     print(f"Postings (term-document pairs): {postings}")
     print(f"Saved to: {path} ({size_mb:.1f} MB)")
+    print(f"Vocabulary: {len(vocabulary)} words, saved to {vocabulary_path}")
     print(f"Done in {time.time() - start:.1f}s")
 
 

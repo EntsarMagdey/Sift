@@ -31,7 +31,7 @@ It takes the preprocessed terms from Person 3 and produces, for every term and e
 
 ```python
 {
-   "studi": {
+  "studi": {
     "1": {
       "frequency": 27,
       "positions": [
@@ -104,6 +104,7 @@ It takes the preprocessed terms from Person 3 and produces, for every term and e
         15873
       ]
     }
+  }
 }
 ```
 
@@ -128,7 +129,7 @@ The index file is large, so it is provided through GitHub Releases and is **not 
 3. If it is a zip file, extract it.
 4. Place `inverted_index.json` in `data/index/`.
 
-**Option 2: Build it yourself (about 6 minutes)**
+**Option 2: Build it yourself (about 8 minutes)**
 
 1. Download `parsed_documents.jsonl` from the Parsed Dataset release and place it in `data/processed/`.
 2. Run:
@@ -177,10 +178,12 @@ With `--compact-positions`, positions are counted **after** stop-word removal, s
 | Measure                        | Value           |
 | ------------------------------ | --------------- |
 | Documents indexed              | 3000            |
-| Unique terms                   | 340,872         |
-| Postings (term-document pairs) | 4,086,687       |
-| Index file size                | about 237.5 MB  |
-| Build time                     | about 6 minutes |
+| Unique terms                   | 191,882         |
+| Postings (term-document pairs) | 2,905,476       |
+| Index file size                | about 165 MB    |
+| Build time                     | about 8 minutes |
+
+These figures are for the cleaned documents (without edit links and closing sections) and the tokenizer that keeps accented words. The first index, made from the uncleaned text, had 340,872 terms and 4,086,687 postings.
 
 The build script reloads the saved file and checks that it is identical to the index in memory.
 
@@ -201,4 +204,4 @@ The tests cover the example in the module specification, frequency and positions
 - The index file is large and is **not committed to the repository** (`data/index/` is in `.gitignore`). It is provided through GitHub Releases (see section 6). Do not commit it.
 - The index is stored as JSON. Loading a file of this size takes time and uses a lot of memory, so load it once.
 - The tokenizer keeps numbers and mixed letter-digit tokens, so the vocabulary contains many rare terms such as years and codes. This is a tokenizer behavior, not an index issue.
-- Because terms are stemmed, wildcard patterns match **stemmed terms** (for example `comput*` matches `comput`, not `computer`).
+- Terms are stemmed, so `build_index.py` also saves `data/index/vocabulary.json`: every word as written (lowercase, without accents) with its stem. Wildcard search matches patterns against these words, so `computer*` finds "computer" and "computers", and ranks their stem `comput`.

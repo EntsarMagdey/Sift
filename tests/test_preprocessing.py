@@ -19,6 +19,15 @@ class TestPreprocessing(unittest.TestCase):
             ["Hello", "World"]
         )
 
+    def test_accented_words_are_kept(self):
+        self.assertEqual(
+            tokenize("Kurt Gödel, café, naïve"),
+            ["Kurt", "Gödel", "café", "naïve"]
+        )
+
+    def test_other_scripts_are_skipped(self):
+        self.assertEqual(tokenize("alpha αβγ beta"), ["alpha", "beta"])
+
     def test_punctuation_removal(self):
         self.assertEqual(
             remove_punctuation(["Hello,", "World!"]),
@@ -30,6 +39,15 @@ class TestPreprocessing(unittest.TestCase):
             case_folding(["HELLO", "World"]),
             ["hello", "world"]
         )
+
+    def test_case_folding_removes_accents(self):
+        self.assertEqual(
+            case_folding(["Gödel", "Café", "Straße", "Łódź"]),
+            ["godel", "cafe", "strasse", "lodz"]
+        )
+
+    def test_accented_and_plain_spellings_meet(self):
+        self.assertEqual(preprocess("Schrödinger"), preprocess("Schrodinger"))
 
     def test_stop_word_removal(self):
         self.assertEqual(

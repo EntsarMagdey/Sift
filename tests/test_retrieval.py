@@ -3,7 +3,7 @@
 import unittest
 
 from retrieval.normal_search import normal_search
-from retrieval.wildcard_search import matching_terms, wildcard_search
+from retrieval.wildcard_search import matching_stems, matching_terms, wildcard_search
 from retrieval.retrieval import retrieve_documents
 
 
@@ -35,12 +35,23 @@ class TestWildcardSearch(unittest.TestCase):
         self.assertEqual(matching_terms("te?t", vocabulary), ["text"])
 
     def test_wildcard_results_are_unique_ranked_documents(self):
-        results = wildcard_search("comput*", INDEX, 2)
+        results = wildcard_search("comput*", INDEX, 2, {word: word for word in INDEX})
         self.assertEqual({row["doc_id"] for row in results}, {1, 2})
         self.assertEqual(len(results), 2)
 
+    def test_patterns_match_words_and_rank_their_stems(self):
+        vocabulary = {"computer": "comput", "computing": "comput", "testing": "test", "text": "text"}
+        self.assertEqual(matching_stems("computer*", vocabulary), ["comput"])
+        self.assertEqual(matching_stems("*ing", vocabulary), ["comput", "test"])
+        index = {"comput": {1: {"frequency": 1}}, "test": {2: {"frequency": 1}}, "text": {2: {"frequency": 1}}}
+        self.assertEqual([row["doc_id"] for row in wildcard_search("computer*", index, 2, vocabulary)], [1])
+
     def test_public_dispatch(self):
-        self.assertEqual(retrieve_documents("comput*", "wildcard", INDEX, 2), wildcard_search("comput*", INDEX, 2))
+        vocabulary = {word: word for word in INDEX}
+        self.assertEqual(
+            retrieve_documents("comput*", "wildcard", INDEX, 2, vocabulary),
+            wildcard_search("comput*", INDEX, 2, vocabulary),
+        )
 
 
 if __name__ == "__main__":

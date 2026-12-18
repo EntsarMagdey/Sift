@@ -1,6 +1,8 @@
 
 from bs4 import BeautifulSoup
 
+from parser.text_cleaning import clean_article_text
+
 def parse_html(file_path):
     """
     Extract title and main article text from a Wikipedia HTML file.
@@ -26,7 +28,8 @@ def parse_html(file_path):
             element.decompose()
 
         # Extract readable text
-        content = article.get_text(separator=" ", strip=True)
+        # Without edit links and closing sections such as References: see text_cleaning.py.
+        content = clean_article_text(article.get_text(separator=" ", strip=True))
     else:
         content = ""
 

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#050506" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title>Recto</title>
+    <meta name="description" content="Search an archive of 3,000 Wikipedia articles. The right page steps forward." />
+    <script>
+      // Before the first paint, so a light-theme visitor never sees a dark flash. A theme chosen with
+      // the switch wins; until then the page follows the device.
+      try {
+        const saved = localStorage.getItem("theme");
+        const light = saved ? saved === "light" : matchMedia("(prefers-color-scheme: light)").matches;
+        if (light) document.documentElement.dataset.theme = "light";
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

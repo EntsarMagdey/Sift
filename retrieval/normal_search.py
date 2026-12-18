@@ -1,4 +1,4 @@
-"""Normal all-terms search over the saved inverted index."""
+"""Normal search over the saved inverted index: documents with any query term, ranked."""
 
 from ranking.ranking import rank_documents
 
